@@ -1,0 +1,26 @@
+name: Build SPIDER_HOME APK
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковать проект
+        run: unzip -q SPIDER_HOME_0_9_2_SOURCE.zip -d extracted
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Собрать APK
+        working-directory: extracted/SPIDER_HOME
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spider-home-apk
+          path: extracted/SPIDER_HOME/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
